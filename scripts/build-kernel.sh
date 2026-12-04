@@ -31,6 +31,10 @@ fi
 make -C "$KDIR" O="$OUT/kbuild" ARCH=arm64 CROSS_COMPILE="$CROSS" \
   olddefconfig
 
+# The initrd is loaded by PongoOS, not built into the kernel image.
+"$KDIR/scripts/config" --file "$OUT/kbuild/.config" \
+  --set-str INITRAMFS_SOURCE ""
+
 # Apple firmware is never committed. Build it in when the local copy exists;
 # otherwise the driver requests apple/gfx-t8010.bin at runtime.
 if [ -f "$PWD/firmware/apple/gfx-t8010.bin" ]; then
