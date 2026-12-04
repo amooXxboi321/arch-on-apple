@@ -84,13 +84,13 @@ exists it is adopted as-is so `/home` survives reinstalls.
 | `configs/` | kernel config fragment and desktop presets |
 | `initramfs/` | init script that mounts APFS and the loop images |
 | `docs/` | install, boot, device, GPU, architecture, legal |
-| `kernel-5.4/` | fused Sandcastle 5.4 kernel tree (GPL-2.0) |
+| `kernel-5.4/` | fused Sandcastle 5.4 kernel tree, fetched locally (GPL-2.0) |
 
 Large files (kernel image, initrd, GPU firmware-free artifacts, prebuilt
 images) are **not** in git. The Codeberg repository is deliberately small;
 `install.sh` downloads and SHA256-verifies everything from the **Releases**
-page. `kernel-5.4/` is tracked as a nested repository/submodule so its history
-stays out of the main clone.
+page. `scripts/fuse-kernel.sh` fetches and verifies the fused `kernel-5.4/`
+source tree from Releases, so the main clone stays small.
 
 ## Safety
 

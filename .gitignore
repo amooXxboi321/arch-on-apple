@@ -4,6 +4,12 @@ config.env
 *.key
 known_hosts
 
+# fused kernel tree and Apple firmware are fetched locally, never committed
+/kernel-5.4/
+/firmware/
+/rootfs/
+/out/
+
 # large build products and images
 *.img
 *.img.part

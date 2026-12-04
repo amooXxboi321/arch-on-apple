@@ -63,8 +63,8 @@ pongo-linux "bootx"     ───> jump to kernel
 - the real iPhone 7 DTS changes (D10AP / D101AP, T8010),
 - the GPU kernel config and the firmware-loading fragment.
 
-It is a nested repository / submodule so the main Codeberg clone stays small.
-Large build products are released separately.
+It is fetched as a release archive (`scripts/fuse-kernel.sh`) so the main
+clone stays small. Large build products are released separately.
 
 ## Repository split
 
@@ -73,7 +73,7 @@ The Codeberg repository contains only:
 - `install.sh`, `boot.sh`, and `scripts/`,
 - `configs/` and `initramfs/`,
 - `docs/`, `README.md`, `DISCLOSURE.md`, `LICENSE`,
-- the `kernel-5.4/` gitlink (source, not build output).
+- the `scripts/fuse-kernel.sh` fetch step for `kernel-5.4/`.
 
 The kernel image, initrd, DTB pack, PongoOS, prebuilt images, and other large
 artifacts are attached to **Releases** and fetched by `install.sh` with SHA256
