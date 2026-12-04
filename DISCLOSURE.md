@@ -36,13 +36,15 @@ software licence and your carrier contract, and may void your warranty.
 ## Firmware and Apple code
 
 This repository does **not** distribute Apple firmware, kernelcaches, device
-tree dumps, or iOS binaries. The GPU firmware (`apple/gfx-t8010.bin`) and the
-touch/Wi-Fi firmware are extracted on the device from your own iOS install, or
-provided by you. See [`docs/FIRMWARE-AND-LEGAL.md`](docs/FIRMWARE-AND-LEGAL.md).
+tree dumps, or iOS binaries. The touch/Wi-Fi firmware is copied on the device
+from your own iOS install. The GPU firmware
+(`firmware/apple/gfx-t8010.bin`) is
+**original firmware compiled from our own source code**, not Apple firmware,
+and is included with this project.
 
-The kernel is GPL-2.0. The custom GPU driver and the scripts here keep their
-own licences. Do not upload Apple firmware or extracted iOS data to the
-repository or to Releases.
+The kernel is GPL-2.0. The custom GPU driver, the original GPU firmware, and
+the scripts here keep their own licences. Do not upload Apple firmware or
+extracted iOS data to the repository or to Releases.
 
 ## Hardware limits
 

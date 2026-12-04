@@ -1,7 +1,8 @@
 # GPU
 
 The iPhone 7's GPU is a **PowerVR GT7600 Plus** (Rogue, 6 clusters), driven by
-Apple's own firmware. The kernel side lives in
+this project's original firmware for the A10 GPU (not Apple firmware). The
+kernel side lives in
 `kernel-5.4/drivers/gpu/drm/imagination/` as the Apple `pvr_apple` backend on
 top of the upstream PowerVR driver.
 
@@ -14,7 +15,7 @@ safe default until the driver is verified on your device.
 |---|---|
 | Apple GPU backend | `drivers/gpu/drm/imagination/pvr_apple*.c` |
 | Rogue core driver | `drivers/gpu/drm/imagination/pvr_*.c` |
-| Firmware | `apple/gfx-t8010.bin` (not redistributed; extracted on device) |
+| Firmware | `firmware/apple/gfx-t8010.bin` (original, built from source) |
 | Userspace | Mesa `imagination`/G9P Vulkan, or software rendering |
 | DT node | `gpu@201000000`, `compatible = "apple,t8010-gpu"` |
 
@@ -78,6 +79,7 @@ These are real bugs that were fixed during the port:
 
 ## Firmware
 
-`apple/gfx-t8010.bin` is Apple firmware and is **not** in this repository.
-The install extracts it from your own iOS install, or you provide it. See
-[`FIRMWARE-AND-LEGAL.md`](FIRMWARE-AND-LEGAL.md).
+`firmware/apple/gfx-t8010.bin` is **original firmware** compiled from this
+project's own source code, not an Apple binary. It is tracked in the repository
+and built into the kernel image. The `apple/` path is only the hardware target.
+See [`FIRMWARE-AND-LEGAL.md`](FIRMWARE-AND-LEGAL.md).

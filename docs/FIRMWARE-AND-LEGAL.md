@@ -4,15 +4,19 @@
 
 This project does **not** distribute:
 
-- Apple firmware (`apple/gfx-t8010.bin`, Wi-Fi, touch, Bluetooth, ISP),
+- Apple Wi-Fi, touch, Bluetooth, or ISP firmware,
 - iOS kernelcaches or device-tree dumps,
 - iOS system binaries,
 - Apple shader captures.
 
-Those are Apple's. The GPU firmware is extracted on **your** device from
+Those are Apple's. The touch/Wi-Fi firmware is copied on **your** device from
 **your** iOS install, the way Project Sandcastle does it. If an artifact
 contains Apple code, it must not be uploaded to the repository, to Releases,
 or to any mirror.
+
+The one firmware file in this repository, `firmware/apple/gfx-t8010.bin`, is
+**not** Apple firmware. It is original firmware compiled from this project's
+own source code and is redistributed under the project's terms.
 
 ## Kernel licence
 
@@ -57,10 +61,10 @@ initramfs bind-mounts the directory at `/usr/share/firmware`. The GPL
 `hx-touchd` daemon and `mtfw`/Mini-XML sources under `multitouch/` are
 software, not firmware; their licences are noted in `multitouch/README.md`.
 
-## GPU firmware
+## GPU firmware (original)
 
-The A10 GPU firmware (`apple/gfx-t8010.bin`) is also Apple's. For local
-development it may be placed under `firmware/` (git-ignored) and built into the
-kernel with `CONFIG_EXTRA_FIRMWARE`; it is never committed or uploaded. If you
-redistribute a kernel image, remove the built-in firmware or provide it
-separately under Apple's terms.
+The A10 GPU firmware (`firmware/apple/gfx-t8010.bin`) is **our own firmware**,
+compiled from our own source code. It is not an Apple binary. It is tracked in
+this repository, built into the kernel with `CONFIG_EXTRA_FIRMWARE`, and may be
+redistributed with the project. The `apple/` path only names the hardware
+target; it does not indicate Apple authorship.

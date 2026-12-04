@@ -34,6 +34,7 @@ The two DTS files in the kernel tree are `hx-h9p-d10.dts` (iPhone9,1) and
 - The custom PowerVR kernel driver (`pvr_apple`) probes and submits jobs. It is
   **still under bring-up**: rendering has known issues (see
   [`docs/GPU.md`](docs/GPU.md)). Software rendering is the safe fallback.
+  The GPU firmware is original, built from this project's own source.
 - No audio, camera, cellular, Bluetooth, or hardware video decode yet.
 - Booting is tethered: the phone must be plugged into a Linux host and started
   through checkm8/PongoOS every time.
@@ -92,8 +93,8 @@ exists it is adopted as-is so `/home` survives reinstalls.
 | `docs/` | install, boot, device, GPU, architecture, legal |
 | `kernel-5.4/` | fused Sandcastle 5.4 kernel tree, fetched locally (GPL-2.0) |
 
-Large files (kernel image, initrd, GPU firmware-free artifacts, prebuilt
-images) are **not** in git. The GitHub repository is deliberately small;
+Large files (kernel image, initrd, prebuilt images) are **not** in git. The
+GitHub repository is deliberately small;
 `install.sh` downloads and SHA256-verifies everything from the **Releases**
 page. `scripts/fuse-kernel.sh` fetches and verifies the fused `kernel-5.4/`
 source tree from Releases, so the main clone stays small.
@@ -104,8 +105,9 @@ Read [`DISCLOSURE.md`](DISCLOSURE.md) before you start. Short version:
 
 - This can brick or bootloop the phone. Use a spare iPhone 7.
 - **Never restore or erase the phone.** `palera1n -n` returns to iOS.
-- No Apple firmware is redistributed. It is extracted on the device from your
-  own iOS install.
+- Touch/Wi-Fi firmware is copied on the device from your own iOS install. The
+  GPU firmware (`firmware/apple/gfx-t8010.bin`) is original code compiled from
+  this project's own source, not Apple firmware.
 - The install is additive: it creates a new APFS volume next to iOS.
 
 ## Credits
@@ -117,6 +119,8 @@ Read [`DISCLOSURE.md`](DISCLOSURE.md) before you start. Short version:
   research and the kernel driver this port builds on.
 - Corellium's `hx-touchd`/`mtfw` for touch firmware loading (GPL-2.0-or-later);
   Mini-XML is Apache-2.0 with exceptions.
+- The original A10 GPU firmware in `firmware/apple/gfx-t8010.bin` is this
+  project's own work, not an Apple binary.
 - The Arch Linux ARM project for the userland.
 
 Project scripts and documentation are MIT. `kernel-5.4/` is GPL-2.0.

@@ -12,6 +12,7 @@ NAND_GB="${NAND_GB:-6}"
 USR_GB="${USR_GB:-4}"
 USERDATA_GB="${USERDATA_GB:-8}"
 DESKTOP="${DESKTOP:-gnome-touch}"
+ARCH_ROOTFS_URL="${ARCH_ROOTFS_URL:-https://archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz}"
 
 die() { echo "make-images: $*" >&2; exit 1; }
 command -v mkfs.ext4 >/dev/null || die "mkfs.ext4 missing (e2fsprogs)"

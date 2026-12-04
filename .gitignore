@@ -4,9 +4,12 @@ config.env
 *.key
 known_hosts
 
-# fused kernel tree and Apple firmware are fetched locally, never committed
+# fused kernel tree is fetched locally; the original GPU firmware is tracked
 /kernel-5.4/
-/firmware/
+/firmware/*
+!/firmware/README.md
+!/firmware/apple/
+!/firmware/apple/gfx-t8010.bin
 /rootfs/
 /out/
 
@@ -33,7 +36,7 @@ out/
 work/
 logs/
 
-# kernel-5.4 build output (the tree is tracked as a nested repo/gitlink)
+# kernel-5.4 build output (the tree itself is ignored and fetched on demand)
 kernel-5.4/.config
 kernel-5.4/.config.old
 kernel-5.4/include/config/

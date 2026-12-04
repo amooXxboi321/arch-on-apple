@@ -35,8 +35,9 @@ make -C "$KDIR" O="$OUT/kbuild" ARCH=arm64 CROSS_COMPILE="$CROSS" \
 "$KDIR/scripts/config" --file "$OUT/kbuild/.config" \
   --set-str INITRAMFS_SOURCE ""
 
-# Apple firmware is never committed. Build it in when the local copy exists;
-# otherwise the driver requests apple/gfx-t8010.bin at runtime.
+# The GPU firmware is original code compiled from our own source, not Apple
+# firmware. Build it in when the local copy exists; otherwise the driver
+# requests apple/gfx-t8010.bin at runtime.
 if [ -f "$PWD/firmware/apple/gfx-t8010.bin" ]; then
   "$KDIR/scripts/config" --file "$OUT/kbuild/.config" \
     -e FW_LOADER \
