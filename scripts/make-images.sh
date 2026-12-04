@@ -18,16 +18,24 @@ die() { echo "make-images: $*" >&2; exit 1; }
 command -v mkfs.ext4 >/dev/null || die "mkfs.ext4 missing (e2fsprogs)"
 
 mkdir -p "$OUT" "$OUT/userdata-root"
-if [ ! -d "$ROOTFS/usr" ]; then
+if [ ! -s "$ROOTFS/etc/os-release" ]; then
   [ -f "$TARBALL" ] || {
     echo "downloading Arch Linux ARM64 rootfs"
     curl -fL "$ARCH_ROOTFS_URL" -o "$TARBALL.part"
     mv -f "$TARBALL.part" "$TARBALL"
   }
+  rm -rf "$ROOTFS"
   mkdir -p "$ROOTFS"
   echo "extracting rootfs"
-  tar -xpf "$TARBALL" -C "$ROOTFS" --numeric-owner 2>/dev/null || \
-    tar -xpf "$TARBALL" -C "$ROOTFS" --no-same-owner
+  # GNU tar as a normal user can create a read-only directory before
+  # populating it; bsdtar handles this correctly. Fall back to GNU tar.
+  if command -v bsdtar >/dev/null 2>&1; then
+    bsdtar -xf "$TARBALL" -C "$ROOTFS"
+  else
+    tar -xf "$TARBALL" -C "$ROOTFS" --no-same-owner
+  fi
+  chmod -R u+rwX "$ROOTFS" 2>/dev/null || true
+  [ -s "$ROOTFS/usr/lib/systemd/systemd" ] || die "rootfs extraction failed"
 fi
 
 # Basic system identity.
@@ -75,7 +83,7 @@ echo 'arch:arch' | chpasswd
 mkdir -p /var/lib/arch-on-apple
 touch /var/lib/arch-on-apple/first-boot-done
 EOF
-chmod 0755 "$ROOTFS/usr/local/sbin/arch-first-boot"
+chmod 0755 "$USRROOT/usr/local/sbin/arch-first-boot"
 
 cat > "$ROOTFS/etc/systemd/system/arch-first-boot.service" <<'EOF'
 [Unit]
