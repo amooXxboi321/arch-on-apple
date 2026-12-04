@@ -41,9 +41,26 @@ locks, or DRM. Only use it on hardware you own.
 - Keep at least `KEEP_IOS_FREE_GB` free in the APFS container.
 - Keep a backup of anything important on the device.
 
-## Extracting firmware
+## Touch and Wi-Fi firmware
 
-The exact extraction commands depend on the iOS version and the Sandcastle
-tooling. Put the resulting files under `firmware/` locally (git-ignored) and
-point the kernel config at them. Do not commit them. The install script will
-refuse to publish artifacts that contain `firmware/`.
+The touch and Wi-Fi firmware is **not** in any image. `install.sh` calls
+`scripts/gen-firmware.sh`, which SSHes to the user's rootless palera1n iOS and
+copies from the phone's own iOS onto the new APFS volume:
+
+| Component | Source | Destination on the APFS volume |
+|---|---|---|
+| Touch (D10) | `/usr/share/firmware/multitouch/D10.mtprops` | `usr/share/firmware/multitouch/` |
+| Wi-Fi (BCM4355) | `/usr/share/firmware/wifi/C-4355__s-C0/*` | `usr/share/firmware/wifi/` |
+
+Nothing is downloaded and nothing proprietary leaves the device. The
+initramfs bind-mounts the directory at `/usr/share/firmware`. The GPL
+`hx-touchd` daemon and `mtfw`/Mini-XML sources under `multitouch/` are
+software, not firmware; their licences are noted in `multitouch/README.md`.
+
+## GPU firmware
+
+The A10 GPU firmware (`apple/gfx-t8010.bin`) is also Apple's. For local
+development it may be placed under `firmware/` (git-ignored) and built into the
+kernel with `CONFIG_EXTRA_FIRMWARE`; it is never committed or uploaded. If you
+redistribute a kernel image, remove the built-in firmware or provide it
+separately under Apple's terms.

@@ -28,6 +28,9 @@ The two DTS files in the kernel tree are `hx-h9p-d10.dts` (iPhone9,1) and
 
 - Boots a mainline-style Arch Linux ARM64 userland from an APFS volume.
 - GNOME Touch is the default desktop. `DESKTOP=` can select another session.
+- NetworkManager is installed and enabled by the first-boot setup.
+- Touch and Wi-Fi firmware is copied from the user's own iOS onto the APFS
+  volume at install time and bind-mounted at `/usr/share/firmware`.
 - The custom PowerVR kernel driver (`pvr_apple`) probes and submits jobs. It is
   **still under bring-up**: rendering has known issues (see
   [`docs/GPU.md`](docs/GPU.md)). Software rendering is the safe fallback.
@@ -51,6 +54,7 @@ initrd mounts the APFS volume read-only and loop-mounts:
   nand.img      -> /          (Arch Linux ARM64 root)
   usr.img       -> /usr
   userdata.img  -> /home      (size chosen at install time)
+  usr/share/firmware -> /usr/share/firmware (from your iOS, bind mount)
 ```
 
 Installation needs **rootless palera1n booted to iOS** so the script can SSH
@@ -66,7 +70,8 @@ git clone https://github.com/amooXxboi321/arch-on-apple.git
 cd arch-on-apple
 cp config.env.example config.env     # set IOS_IP, SSH port, password, sizes
 ./install.sh                         # fetch release artifacts, verify SHA256,
-                                     # build images, push them over rootless palera1n SSH
+                                     # build images, push them, copy touch/Wi-Fi
+                                     # firmware from your own iOS
 ./boot.sh                            # checkm8 -> PongoOS -> kernel + initrd
 ```
 
@@ -83,11 +88,12 @@ exists it is adopted as-is so `/home` survives reinstalls.
 | `scripts/` | build, image, initramfs, release helpers |
 | `configs/` | kernel config fragment and desktop presets |
 | `initramfs/` | init script that mounts APFS and the loop images |
+| `multitouch/` | GPL-2.0-or-later `hx-touchd` source + `mtfw`/mxml |
 | `docs/` | install, boot, device, GPU, architecture, legal |
 | `kernel-5.4/` | fused Sandcastle 5.4 kernel tree, fetched locally (GPL-2.0) |
 
 Large files (kernel image, initrd, GPU firmware-free artifacts, prebuilt
-images) are **not** in git. The Codeberg repository is deliberately small;
+images) are **not** in git. The GitHub repository is deliberately small;
 `install.sh` downloads and SHA256-verifies everything from the **Releases**
 page. `scripts/fuse-kernel.sh` fetches and verifies the fused `kernel-5.4/`
 source tree from Releases, so the main clone stays small.
@@ -109,6 +115,9 @@ Read [`DISCLOSURE.md`](DISCLOSURE.md) before you start. Short version:
 - [palera1n](https://palera.in) and checkm8 for the boot path.
 - [OrchardLinux](https://github.com/OrchardLinux) for the Apple PowerVR/G9P
   research and the kernel driver this port builds on.
+- Corellium's `hx-touchd`/`mtfw` for touch firmware loading (GPL-2.0-or-later);
+  Mini-XML is Apache-2.0 with exceptions.
 - The Arch Linux ARM project for the userland.
 
 Project scripts and documentation are MIT. `kernel-5.4/` is GPL-2.0.
+`multitouch/` is GPL-2.0-or-later (see `multitouch/README.md`).

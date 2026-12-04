@@ -61,6 +61,13 @@ if ! loop_mount "$HOME_IMG" /newroot/home; then
   mount -t tmpfs -o size=512m tmpfs /newroot/home || true
 fi
 
+# Firmware is copied from the user's own iOS onto the APFS volume at install
+# time. Expose it to the running system without baking it into any image.
+if [ -d "$APFS_MNT/usr/share/firmware" ] && [ -d /newroot/usr/share/firmware ]; then
+  mount --bind "$APFS_MNT/usr/share/firmware" /newroot/usr/share/firmware 2>/dev/null || \
+    echo "arch-init: could not bind /usr/share/firmware" >&2
+fi
+
 mount --move /proc /newroot/proc 2>/dev/null || true
 mount --move /sys /newroot/sys 2>/dev/null || true
 mount --move /dev /newroot/dev 2>/dev/null || true

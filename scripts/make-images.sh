@@ -45,15 +45,18 @@ if [ -d "$ROOTFS/usr" ] && [ -n "$(ls -A "$ROOTFS/usr" 2>/dev/null)" ]; then
   find "$ROOTFS/usr" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 fi
 
-# First-boot setup: install the selected desktop and create the login user.
-mkdir -p "$ROOTFS/usr/local/sbin" "$ROOTFS/etc/systemd/system"
-cat > "$ROOTFS/usr/local/sbin/arch-first-boot" <<EOF
+# /usr is a separate image, so everything under /usr goes into USRROOT.
+mkdir -p "$USRROOT/usr/local/sbin" "$USRROOT/usr/local/bin" \
+  "$USRROOT/usr/share/firmware" "$ROOTFS/etc/systemd/system"
+cat > "$USRROOT/usr/local/sbin/arch-first-boot" <<EOF
 #!/bin/sh
 set -e
 DESKTOP="$DESKTOP"
 pacman-key --init || true
 pacman-key --populate archlinuxarm || true
 pacman -Sy --noconfirm || true
+pacman -S --noconfirm networkmanager wpa_supplicant || true
+systemctl enable NetworkManager || true
 case "\$DESKTOP" in
   gnome-touch) pacman -S --noconfirm gnome gnome-tweaks gnome-shell-extensions || true
                systemctl enable gdm || true ;;
@@ -91,6 +94,28 @@ EOF
 mkdir -p "$ROOTFS/etc/systemd/system/multi-user.target.wants"
 ln -sf ../arch-first-boot.service \
   "$ROOTFS/etc/systemd/system/multi-user.target.wants/arch-first-boot.service"
+
+# The GPL touch daemon loads D10.mtprops from the iOS firmware copy at boot.
+if [ -x "$OUT/hx-touchd" ]; then
+  install -Dm0755 "$OUT/hx-touchd" "$USRROOT/usr/local/bin/hx-touchd"
+  cat > "$ROOTFS/etc/systemd/system/hx-touchd.service" <<'EOF'
+[Unit]
+Description=Apple HX touch firmware loader
+After=local-fs.target
+ConditionPathExists=/usr/share/firmware/multitouch/D10.mtprops
+ConditionPathExists=/dev/nvme0n3
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/hx-touchd --firmware-irq-timeout-ms 500 C1F5D,2 /usr/share/firmware/multitouch/D10.mtprops /dev/nvme0n3
+Restart=no
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  ln -sf ../hx-touchd.service \
+    "$ROOTFS/etc/systemd/system/multi-user.target.wants/hx-touchd.service"
+fi
 
 # A serial getty on the debug UART, and the touch console.
 mkdir -p "$ROOTFS/etc/systemd/system/getty.target.wants"

@@ -148,6 +148,13 @@ else
   push_verified "$OUT/userdata.img" userdata.img
 fi
 
+if [ "${SKIP_FIRMWARE:-0}" = 1 ]; then
+  echo "==> skipping iOS firmware copy (SKIP_FIRMWARE=1)"
+else
+  echo "==> copying touch + Wi-Fi firmware from this device's iOS"
+  scripts/gen-firmware.sh
+fi
+
 root_sh <<EOF
 sync
 cd /

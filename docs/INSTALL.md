@@ -73,13 +73,15 @@ What it does:
    - `nand.img` (ext4, Arch Linux ARM64 root, `NAND_GB`),
    - `usr.img` (ext4, `USR_GB`),
    - `userdata.img` (ext4, `USERDATA_GB`, only if it does not already exist).
-   - the selected desktop is installed into `nand.img`.
+   - the selected desktop and NetworkManager are installed at first boot.
 3. Connects to iOS over SSH and:
    - finds the `Arch` APFS volume, or creates it with
      `newfs_apfs -A -v Arch -e /dev/disk0s1`,
    - mounts it at `APFS_MOUNT` (`/var/mnt/arch`),
    - checks free space, then writes the images in verified chunks,
    - leaves an existing `userdata.img` untouched and adopts it,
+   - copies `/usr/share/firmware/{multitouch,wifi}` from **this phone's own
+     iOS** onto the APFS volume (`SKIP_FIRMWARE=1` to skip),
    - syncs and unmounts.
 4. Prints the boot command.
 
@@ -107,6 +109,27 @@ the host and started through checkm8/PongoOS each time.
 | `sway` | Sway (touch config) |
 | `xfce` | XFCE |
 | `console` | no desktop, serial console only |
+
+## Touch and Wi-Fi firmware
+
+No Apple or Broadcom firmware is downloaded or shipped. At install time
+`scripts/gen-firmware.sh` copies, on the phone, from the user's licensed iOS:
+
+| Component | Source on iOS | Destination |
+|---|---|---|
+| Touch (iPhone 7 D10) | `/usr/share/firmware/multitouch/D10.mtprops` | APFS `/usr/share/firmware/multitouch/` |
+| Wi-Fi (BCM4355) | `/usr/share/firmware/wifi/C-4355__s-C0/*` | APFS `/usr/share/firmware/wifi/` |
+
+The initramfs bind-mounts that directory at `/usr/share/firmware` in the
+running Arch system. The GPL `hx-touchd` daemon (built by
+`scripts/build-touchd.sh`) loads `D10.mtprops` from there at boot. If the
+firmware copy is skipped, touch and Wi-Fi will not initialise.
+
+## NetworkManager
+
+The first-boot setup installs `networkmanager` and `wpa_supplicant` and enables
+`NetworkManager.service`. Use `nmcli` or `nmtui` over the serial console, or
+the desktop's network panel, to join a Wi-Fi network.
 
 ## Free space and `userdata.img`
 

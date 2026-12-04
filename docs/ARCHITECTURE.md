@@ -68,7 +68,7 @@ clone stays small. Large build products are released separately.
 
 ## Repository split
 
-The Codeberg repository contains only:
+The GitHub repository contains only:
 
 - `install.sh`, `boot.sh`, and `scripts/`,
 - `configs/` and `initramfs/`,
