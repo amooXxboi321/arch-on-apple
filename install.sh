@@ -40,6 +40,8 @@ if [ "${FETCH_FROM_RELEASES:-1}" = 1 ]; then
 fi
 [ -f "$OUT/Image.lzma" ] || scripts/build-kernel.sh
 [ -f "$OUT/initramfs.cpio.gz" ] || scripts/build-initramfs.sh
+[ -f "$OUT/hx-touchd" ] || scripts/build-touchd.sh
+[ -x "$OUT/pongo-linux" ] || scripts/build-loader.sh
 [ -f "$OUT/dtbpack" ] || die "missing $OUT/dtbpack"
 
 echo "==> images"

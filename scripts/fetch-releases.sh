@@ -26,5 +26,9 @@ fetch() {
 fetch Image.lzma
 fetch dtbpack
 fetch initramfs.cpio.gz
+fetch powervr.ko
+fetch hx-touchd
+fetch kernel-5.4.tar.zst
+fetch pongo-linux
 fetch "${PONGO:-Pongo-2.6.1-linux.bin}"
 echo "artifacts in $OUT"

@@ -122,6 +122,25 @@ mkdir -p "$ROOTFS/etc/systemd/system/getty.target.wants"
 ln -sf /usr/lib/systemd/system/serial-getty@.service \
   "$ROOTFS/etc/systemd/system/getty.target.wants/serial-getty@ttyHX0.service"
 
+# The GPU driver is modular. Install it and its DRM dependencies for the
+# exact kernel release, then let depmod build the dependency map.
+KREL="$(cat "$PWD/out/kbuild/include/config/kernel.release" 2>/dev/null || true)"
+if [ -n "$KREL" ] && [ -f "$OUT/powervr.ko" ]; then
+  MODDIR="$USRROOT/usr/lib/modules/$KREL/extra"
+  install -Dm0644 "$OUT/powervr.ko" "$MODDIR/powervr.ko"
+  for m in drm_exec drm_gpuvm gpu-sched; do
+    f="$(find "$PWD/out/kbuild" -name "$m.ko" -print -quit 2>/dev/null || true)"
+    [ -n "$f" ] && install -Dm0644 "$f" "$MODDIR/$m.ko"
+  done
+  for f in modules.builtin modules.builtin.modinfo modules.order; do
+    [ -f "$PWD/out/kbuild/$f" ] && install -Dm0644 "$PWD/out/kbuild/$f" \
+      "$USRROOT/usr/lib/modules/$KREL/$f"
+  done
+  depmod -b "$USRROOT" "$KREL" 2>/dev/null || true
+  mkdir -p "$ROOTFS/etc/modules-load.d"
+  echo powervr > "$ROOTFS/etc/modules-load.d/powervr.conf"
+fi
+
 mkimg() { # path size_gb label source_dir
   local path=$1 gb=$2 label=$3 src=$4
   local bytes=$((gb * 1024 * 1024 * 1024))
