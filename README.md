@@ -62,7 +62,7 @@ See [`docs/INSTALL.md`](docs/INSTALL.md) and [`docs/BOOT.md`](docs/BOOT.md).
 ## Quick start (host is Linux x86_64)
 
 ```bash
-git clone https://codeberg.org/<you>/arch-on-apple.git
+git clone https://github.com/amooXxboi321/arch-on-apple.git
 cd arch-on-apple
 cp config.env.example config.env     # set IOS_IP, SSH port, password, sizes
 ./install.sh                         # fetch release artifacts, verify SHA256,
