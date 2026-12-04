@@ -1,0 +1,54 @@
+# machine/device secrets
+config.env
+*.pem
+*.key
+known_hosts
+
+# large build products and images
+*.img
+*.img.part
+*.raw
+*.lzma
+*.cpio
+*.cpio.gz
+*.tar
+*.tar.gz
+*.tar.zst
+*.ko
+*.dtb
+*.dtbo
+dtbpack
+Image
+Image.gz
+Image.lzma
+nand/
+usr/
+out/
+work/
+logs/
+
+# kernel-5.4 build output (the tree is tracked as a nested repo/gitlink)
+kernel-5.4/.config
+kernel-5.4/.config.old
+kernel-5.4/include/config/
+kernel-5.4/include/generated/
+kernel-5.4/arch/*/include/generated/
+kernel-5.4/scripts/*.o
+kernel-5.4/scripts/*/*.o
+kernel-5.4/scripts/*/*.cmd
+kernel-5.4/scripts/dtc/dtc
+kernel-5.4/scripts/kconfig/conf
+kernel-5.4/scripts/mod/modpost
+kernel-5.4/Module.symvers
+kernel-5.4/System.map
+kernel-5.4/vmlinux
+kernel-5.4/vmlinux.o
+kernel-5.4/.tmp_*
+kernel-5.4/.version
+kernel-5.4/.scmversion
+kernel-5.4/.git/
+
+# host caches
+__pycache__/
+*.pyc
+.cache/

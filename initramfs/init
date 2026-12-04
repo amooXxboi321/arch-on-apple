@@ -1,0 +1,68 @@
+#!/bin/sh
+# Mount the APFS volume read-only, loop-mount the Arch images, switch_root.
+set -eu
+
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+export PATH
+
+mount -t proc proc /proc 2>/dev/null || true
+mount -t sysfs sysfs /sys 2>/dev/null || true
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+mkdir -p /dev/pts /run /newroot /mnt/apfs
+mount -t devpts devpts /dev/pts 2>/dev/null || true
+
+cmdline() {
+  tr ' ' '\n' < /proc/cmdline | sed -n "s/^$1=//p" | tail -n1
+}
+
+VOL="$(cmdline arch.apfs_volume)"; VOL="${VOL:-Arch}"
+APFS_MNT="$(cmdline arch.mount)"; APFS_MNT="${APFS_MNT:-/mnt/apfs}"
+NAND="$(cmdline arch.nand)"; NAND="${NAND:-nand.img}"
+USR="$(cmdline arch.usr)"; USR="${USR:-usr.img}"
+HOME_IMG="$(cmdline arch.home)"; HOME_IMG="${HOME_IMG:-userdata.img}"
+
+die() {
+  echo "arch-init: $*" >&2
+  echo "arch-init: dropping to a shell; the phone is still tethered." >&2
+  exec /bin/sh
+}
+
+# The APFS driver exposes the container as a block device; try the usual
+# names and mount by volume label/name.
+mount_apfs() {
+  for dev in /dev/nvme0n1p1 /dev/nvme0n1 /dev/disk0s1 /dev/mmcblk0p1; do
+    [ -b "$dev" ] || continue
+    mount -t apfs -o ro,vol="$VOL" "$dev" "$APFS_MNT" 2>/dev/null && return 0
+  done
+  for dev in /dev/nvme* /dev/disk* /dev/mmcblk*; do
+    [ -b "$dev" ] || continue
+    mount -t apfs -o ro,vol="$VOL" "$dev" "$APFS_MNT" 2>/dev/null && return 0
+  done
+  return 1
+}
+
+mount_apfs || die "cannot mount APFS volume '$VOL' read-only"
+
+loop_mount() { # image mountpoint
+  img="$1"; mnt="$2"
+  [ -f "$APFS_MNT/$img" ] || return 1
+  mkdir -p "$mnt"
+  loop="$(losetup -f 2>/dev/null || true)"
+  [ -n "$loop" ] || die "no free loop device for $img"
+  losetup "$loop" "$APFS_MNT/$img" || die "losetup failed for $img"
+  mount -t ext4 -o ro "$loop" "$mnt" 2>/dev/null || \
+    mount -t ext4 "$loop" "$mnt" || die "mount failed for $img"
+}
+
+loop_mount "$NAND" /newroot || die "missing $NAND on the APFS volume"
+loop_mount "$USR" /newroot/usr || die "missing $USR on the APFS volume"
+if ! loop_mount "$HOME_IMG" /newroot/home; then
+  echo "arch-init: $HOME_IMG missing; /home is a tmpfs this boot" >&2
+  mount -t tmpfs -o size=512m tmpfs /newroot/home || true
+fi
+
+mount --move /proc /newroot/proc 2>/dev/null || true
+mount --move /sys /newroot/sys 2>/dev/null || true
+mount --move /dev /newroot/dev 2>/dev/null || true
+
+exec switch_root /newroot /sbin/init
