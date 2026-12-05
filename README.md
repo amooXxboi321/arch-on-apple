@@ -109,6 +109,7 @@ Read [`DISCLOSURE.md`](DISCLOSURE.md) before you start. Short version:
   GPU firmware (`firmware/apple/gfx-t8010.bin`) is original code compiled from
   this project's own source, not Apple firmware.
 - The install is additive: it creates a new APFS volume next to iOS.
+- This project is Ai assisted but still guided and inspected by me.
 
 ## Credits
 
