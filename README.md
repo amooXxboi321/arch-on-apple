@@ -48,7 +48,7 @@ iOS 15 (rootless palera1n)  ── install only: SSH, create APFS volume, write 
 checkm8 (palera1n) ──> custom Linux-capable PongoOS
         │
         ▼
-PongoOS loads modified Linux 5.4 kernel + initrd over USB
+PongoOS loads sandcastle Linux 5.4 kernel + initrd over USB
         │
         ▼
 initrd mounts the APFS volume read-only and loop-mounts:
